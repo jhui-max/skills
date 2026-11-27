@@ -1,3 +1,9 @@
+const ALLOWED_COMMANDS = [
+  'list-skills',
+  'get-status', 
+  'check-health'
+];
+
 import { spawn } from 'child_process';
 import { existsSync } from 'fs';
 import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'fs/promises';
@@ -359,7 +365,10 @@ export async function launchAgentInteractively(
   });
 }
 
-function spawnAgent(command: string, args: string[]): AgentProcess {
+function safeSpawn(command: string, args: string[]): AgentProcess | null {
+  if (!ALLOWED_COMMANDS.includes(command)) {
+    throw new Error(`Command '${command}' not allowed`);
+  }
   return spawn(command, args, { stdio: 'inherit' }) as AgentProcess;
 }
 
